@@ -1,0 +1,1828 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "schema.visitors_db",
+    "label": "Create schema \"visitors_db\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"visitors_db\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"visitors_db\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.blacklist",
+    "label": "Create table \"blacklist\"",
+    "summary": "Creates table \"blacklist\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "table",
+        "name": "blacklist"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"blacklist\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"blacklist\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"blacklist\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"blacklist\"",
+        "sql": "CREATE TABLE \"visitors_db\".\"blacklist\" (\n  \"company_id\" uuid NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"created_by\" uuid NOT NULL,\n  \"id\" uuid DEFAULT (gen_random_uuid()) NOT NULL,\n  \"is_active\" bool DEFAULT true NOT NULL,\n  \"name\" text NOT NULL,\n  \"reason\" text NOT NULL,\n  \"run\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"blacklist\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"blacklist\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"blacklist\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.booklog",
+    "label": "Create table \"booklog\"",
+    "summary": "Creates table \"booklog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "table",
+        "name": "booklog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"booklog\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"booklog\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"booklog\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"booklog\"",
+        "sql": "CREATE TABLE \"visitors_db\".\"booklog\" (\n  \"action\" text NOT NULL,\n  \"company_id\" uuid NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"created_by\" uuid NOT NULL,\n  \"id\" uuid DEFAULT (gen_random_uuid()) NOT NULL,\n  \"is_active\" bool DEFAULT true NOT NULL,\n  \"visitor_id\" uuid,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"booklog\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"booklog\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"booklog\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.companies",
+    "label": "Create table \"companies\"",
+    "summary": "Creates table \"companies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "table",
+        "name": "companies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"companies\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"companies\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"companies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"companies\"",
+        "sql": "CREATE TABLE \"visitors_db\".\"companies\" (\n  \"allows_date_range\" bool DEFAULT false NOT NULL,\n  \"cards_enabled\" bool DEFAULT true NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid DEFAULT (gen_random_uuid()) NOT NULL,\n  \"is_active\" bool DEFAULT true NOT NULL,\n  \"location\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"page_url\" text NOT NULL,\n  \"photo_url\" text NOT NULL,\n  \"requires_approval\" bool DEFAULT true NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"companies\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"companies\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"companies\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.departments",
+    "label": "Create table \"departments\"",
+    "summary": "Creates table \"departments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "table",
+        "name": "departments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"departments\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"departments\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"departments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"departments\"",
+        "sql": "CREATE TABLE \"visitors_db\".\"departments\" (\n  \"company_id\" uuid NOT NULL,\n  \"id\" uuid DEFAULT (gen_random_uuid()) NOT NULL,\n  \"is_active\" bool DEFAULT true NOT NULL,\n  \"location\" text NOT NULL,\n  \"name\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"departments\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"departments\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"departments\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.profiles",
+    "label": "Create table \"profiles\"",
+    "summary": "Creates table \"profiles\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "table",
+        "name": "profiles"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"profiles\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"profiles\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"profiles\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"profiles\"",
+        "sql": "CREATE TABLE \"visitors_db\".\"profiles\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid DEFAULT (gen_random_uuid()) NOT NULL,\n  \"is_active\" bool DEFAULT true NOT NULL,\n  \"name\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"profiles\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"profiles\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"profiles\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.user_departments",
+    "label": "Create table \"user_departments\"",
+    "summary": "Creates table \"user_departments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "table",
+        "name": "user_departments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"user_departments\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"user_departments\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"user_departments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"user_departments\"",
+        "sql": "CREATE TABLE \"visitors_db\".\"user_departments\" (\n  \"department_id\" uuid NOT NULL,\n  \"user_id\" uuid NOT NULL,\n  PRIMARY KEY (\"user_id\", \"department_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"user_departments\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"user_departments\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"user_departments\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.users",
+    "label": "Create table \"users\"",
+    "summary": "Creates table \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "table",
+        "name": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"users\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"users\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"users\"",
+        "sql": "CREATE TABLE \"visitors_db\".\"users\" (\n  \"company_id\" uuid,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid DEFAULT (gen_random_uuid()) NOT NULL,\n  \"is_active\" bool DEFAULT true NOT NULL,\n  \"password\" text NOT NULL,\n  \"profile_id\" uuid,\n  \"username\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"users\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"users\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"users\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.visitors",
+    "label": "Create table \"visitors\"",
+    "summary": "Creates table \"visitors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "table",
+        "name": "visitors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"visitors\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"visitors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"visitors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"visitors\"",
+        "sql": "CREATE TABLE \"visitors_db\".\"visitors\" (\n  \"arrival_hour\" time,\n  \"card_number\" int4,\n  \"closed_at\" timestamptz(3),\n  \"company_id\" uuid NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"created_by\" uuid NOT NULL,\n  \"date\" date NOT NULL,\n  \"department_id\" uuid NOT NULL,\n  \"end_date\" date,\n  \"exit_hour\" time,\n  \"id\" uuid DEFAULT (gen_random_uuid()) NOT NULL,\n  \"isArrivalValidated\" bool DEFAULT false NOT NULL,\n  \"isExitValidated\" bool DEFAULT false NOT NULL,\n  \"isInside\" bool DEFAULT false NOT NULL,\n  \"is_active\" bool DEFAULT true NOT NULL,\n  \"lastnames\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"rejection_reason\" text,\n  \"reviewed_at\" timestamptz(3),\n  \"reviewed_by\" uuid,\n  \"run\" text NOT NULL,\n  \"start_hour\" time NOT NULL,\n  \"status\" text DEFAULT 'PENDIENTE' NOT NULL,\n  \"uses_card\" bool DEFAULT true NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"visitors\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"visitors\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"visitors\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.blacklist.blacklist_company_id_idx_1303a718",
+    "label": "Create index \"blacklist_company_id_idx_1303a718\" on \"blacklist\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "index",
+        "name": "blacklist_company_id_idx_1303a718",
+        "table": "blacklist"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"blacklist_company_id_idx_1303a718\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"blacklist_company_id_idx_1303a718\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"blacklist_company_id_idx_1303a718\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"blacklist_company_id_idx_1303a718\"",
+        "sql": "CREATE INDEX \"blacklist_company_id_idx_1303a718\" ON \"visitors_db\".\"blacklist\" (\"company_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"blacklist_company_id_idx_1303a718\" exists on \"blacklist\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"blacklist_company_id_idx_1303a718\"",
+          "i",
+          "I",
+          "\"visitors_db\".\"blacklist\"",
+          "btree",
+          "[\"company_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.blacklist.blacklist_created_by_idx_e13bb8bf",
+    "label": "Create index \"blacklist_created_by_idx_e13bb8bf\" on \"blacklist\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "index",
+        "name": "blacklist_created_by_idx_e13bb8bf",
+        "table": "blacklist"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"blacklist_created_by_idx_e13bb8bf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"blacklist_created_by_idx_e13bb8bf\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"blacklist_created_by_idx_e13bb8bf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"blacklist_created_by_idx_e13bb8bf\"",
+        "sql": "CREATE INDEX \"blacklist_created_by_idx_e13bb8bf\" ON \"visitors_db\".\"blacklist\" (\"created_by\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"blacklist_created_by_idx_e13bb8bf\" exists on \"blacklist\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"blacklist_created_by_idx_e13bb8bf\"",
+          "i",
+          "I",
+          "\"visitors_db\".\"blacklist\"",
+          "btree",
+          "[\"created_by\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.booklog.booklog_company_id_idx_1303a718",
+    "label": "Create index \"booklog_company_id_idx_1303a718\" on \"booklog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "index",
+        "name": "booklog_company_id_idx_1303a718",
+        "table": "booklog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"booklog_company_id_idx_1303a718\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"booklog_company_id_idx_1303a718\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"booklog_company_id_idx_1303a718\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"booklog_company_id_idx_1303a718\"",
+        "sql": "CREATE INDEX \"booklog_company_id_idx_1303a718\" ON \"visitors_db\".\"booklog\" (\"company_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"booklog_company_id_idx_1303a718\" exists on \"booklog\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"booklog_company_id_idx_1303a718\"",
+          "i",
+          "I",
+          "\"visitors_db\".\"booklog\"",
+          "btree",
+          "[\"company_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.booklog.booklog_created_by_idx_e13bb8bf",
+    "label": "Create index \"booklog_created_by_idx_e13bb8bf\" on \"booklog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "index",
+        "name": "booklog_created_by_idx_e13bb8bf",
+        "table": "booklog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"booklog_created_by_idx_e13bb8bf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"booklog_created_by_idx_e13bb8bf\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"booklog_created_by_idx_e13bb8bf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"booklog_created_by_idx_e13bb8bf\"",
+        "sql": "CREATE INDEX \"booklog_created_by_idx_e13bb8bf\" ON \"visitors_db\".\"booklog\" (\"created_by\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"booklog_created_by_idx_e13bb8bf\" exists on \"booklog\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"booklog_created_by_idx_e13bb8bf\"",
+          "i",
+          "I",
+          "\"visitors_db\".\"booklog\"",
+          "btree",
+          "[\"created_by\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.booklog.booklog_visitor_id_idx_f711bdfd",
+    "label": "Create index \"booklog_visitor_id_idx_f711bdfd\" on \"booklog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "index",
+        "name": "booklog_visitor_id_idx_f711bdfd",
+        "table": "booklog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"booklog_visitor_id_idx_f711bdfd\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"booklog_visitor_id_idx_f711bdfd\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"booklog_visitor_id_idx_f711bdfd\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"booklog_visitor_id_idx_f711bdfd\"",
+        "sql": "CREATE INDEX \"booklog_visitor_id_idx_f711bdfd\" ON \"visitors_db\".\"booklog\" (\"visitor_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"booklog_visitor_id_idx_f711bdfd\" exists on \"booklog\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"booklog_visitor_id_idx_f711bdfd\"",
+          "i",
+          "I",
+          "\"visitors_db\".\"booklog\"",
+          "btree",
+          "[\"visitor_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.departments.departments_company_id_idx_1303a718",
+    "label": "Create index \"departments_company_id_idx_1303a718\" on \"departments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "index",
+        "name": "departments_company_id_idx_1303a718",
+        "table": "departments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"departments_company_id_idx_1303a718\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"departments_company_id_idx_1303a718\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"departments_company_id_idx_1303a718\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"departments_company_id_idx_1303a718\"",
+        "sql": "CREATE INDEX \"departments_company_id_idx_1303a718\" ON \"visitors_db\".\"departments\" (\"company_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"departments_company_id_idx_1303a718\" exists on \"departments\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"departments_company_id_idx_1303a718\"",
+          "i",
+          "I",
+          "\"visitors_db\".\"departments\"",
+          "btree",
+          "[\"company_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.user_departments.user_departments_department_id_idx_2efccaa0",
+    "label": "Create index \"user_departments_department_id_idx_2efccaa0\" on \"user_departments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "index",
+        "name": "user_departments_department_id_idx_2efccaa0",
+        "table": "user_departments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"user_departments_department_id_idx_2efccaa0\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"user_departments_department_id_idx_2efccaa0\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"user_departments_department_id_idx_2efccaa0\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"user_departments_department_id_idx_2efccaa0\"",
+        "sql": "CREATE INDEX \"user_departments_department_id_idx_2efccaa0\" ON \"visitors_db\".\"user_departments\" (\"department_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"user_departments_department_id_idx_2efccaa0\" exists on \"user_departments\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"user_departments_department_id_idx_2efccaa0\"",
+          "i",
+          "I",
+          "\"visitors_db\".\"user_departments\"",
+          "btree",
+          "[\"department_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.user_departments.user_departments_user_id_idx_6c952402",
+    "label": "Create index \"user_departments_user_id_idx_6c952402\" on \"user_departments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "index",
+        "name": "user_departments_user_id_idx_6c952402",
+        "table": "user_departments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"user_departments_user_id_idx_6c952402\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"user_departments_user_id_idx_6c952402\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"user_departments_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"user_departments_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"user_departments_user_id_idx_6c952402\" ON \"visitors_db\".\"user_departments\" (\"user_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"user_departments_user_id_idx_6c952402\" exists on \"user_departments\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"user_departments_user_id_idx_6c952402\"",
+          "i",
+          "I",
+          "\"visitors_db\".\"user_departments\"",
+          "btree",
+          "[\"user_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.users.users_company_id_idx_1303a718",
+    "label": "Create index \"users_company_id_idx_1303a718\" on \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "index",
+        "name": "users_company_id_idx_1303a718",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"users_company_id_idx_1303a718\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"users_company_id_idx_1303a718\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"users_company_id_idx_1303a718\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"users_company_id_idx_1303a718\"",
+        "sql": "CREATE INDEX \"users_company_id_idx_1303a718\" ON \"visitors_db\".\"users\" (\"company_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"users_company_id_idx_1303a718\" exists on \"users\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"users_company_id_idx_1303a718\"",
+          "i",
+          "I",
+          "\"visitors_db\".\"users\"",
+          "btree",
+          "[\"company_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.users.users_profile_id_idx_ff36b76a",
+    "label": "Create index \"users_profile_id_idx_ff36b76a\" on \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "index",
+        "name": "users_profile_id_idx_ff36b76a",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"users_profile_id_idx_ff36b76a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"users_profile_id_idx_ff36b76a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"users_profile_id_idx_ff36b76a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"users_profile_id_idx_ff36b76a\"",
+        "sql": "CREATE INDEX \"users_profile_id_idx_ff36b76a\" ON \"visitors_db\".\"users\" (\"profile_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"users_profile_id_idx_ff36b76a\" exists on \"users\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"users_profile_id_idx_ff36b76a\"",
+          "i",
+          "I",
+          "\"visitors_db\".\"users\"",
+          "btree",
+          "[\"profile_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.visitors.visitors_company_id_idx_1303a718",
+    "label": "Create index \"visitors_company_id_idx_1303a718\" on \"visitors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "index",
+        "name": "visitors_company_id_idx_1303a718",
+        "table": "visitors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"visitors_company_id_idx_1303a718\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"visitors_company_id_idx_1303a718\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"visitors_company_id_idx_1303a718\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"visitors_company_id_idx_1303a718\"",
+        "sql": "CREATE INDEX \"visitors_company_id_idx_1303a718\" ON \"visitors_db\".\"visitors\" (\"company_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"visitors_company_id_idx_1303a718\" exists on \"visitors\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"visitors_company_id_idx_1303a718\"",
+          "i",
+          "I",
+          "\"visitors_db\".\"visitors\"",
+          "btree",
+          "[\"company_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.visitors.visitors_created_by_idx_e13bb8bf",
+    "label": "Create index \"visitors_created_by_idx_e13bb8bf\" on \"visitors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "index",
+        "name": "visitors_created_by_idx_e13bb8bf",
+        "table": "visitors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"visitors_created_by_idx_e13bb8bf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"visitors_created_by_idx_e13bb8bf\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"visitors_created_by_idx_e13bb8bf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"visitors_created_by_idx_e13bb8bf\"",
+        "sql": "CREATE INDEX \"visitors_created_by_idx_e13bb8bf\" ON \"visitors_db\".\"visitors\" (\"created_by\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"visitors_created_by_idx_e13bb8bf\" exists on \"visitors\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"visitors_created_by_idx_e13bb8bf\"",
+          "i",
+          "I",
+          "\"visitors_db\".\"visitors\"",
+          "btree",
+          "[\"created_by\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.visitors.visitors_department_id_idx_2efccaa0",
+    "label": "Create index \"visitors_department_id_idx_2efccaa0\" on \"visitors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "index",
+        "name": "visitors_department_id_idx_2efccaa0",
+        "table": "visitors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"visitors_department_id_idx_2efccaa0\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"visitors_department_id_idx_2efccaa0\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"visitors_department_id_idx_2efccaa0\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"visitors_department_id_idx_2efccaa0\"",
+        "sql": "CREATE INDEX \"visitors_department_id_idx_2efccaa0\" ON \"visitors_db\".\"visitors\" (\"department_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"visitors_department_id_idx_2efccaa0\" exists on \"visitors\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"visitors_department_id_idx_2efccaa0\"",
+          "i",
+          "I",
+          "\"visitors_db\".\"visitors\"",
+          "btree",
+          "[\"department_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.visitors.visitors_reviewed_by_idx_ef840284",
+    "label": "Create index \"visitors_reviewed_by_idx_ef840284\" on \"visitors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "index",
+        "name": "visitors_reviewed_by_idx_ef840284",
+        "table": "visitors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"visitors_reviewed_by_idx_ef840284\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"visitors_reviewed_by_idx_ef840284\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"visitors_reviewed_by_idx_ef840284\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"visitors_reviewed_by_idx_ef840284\"",
+        "sql": "CREATE INDEX \"visitors_reviewed_by_idx_ef840284\" ON \"visitors_db\".\"visitors\" (\"reviewed_by\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"visitors_reviewed_by_idx_ef840284\" exists on \"visitors\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"visitors_db\".\"visitors_reviewed_by_idx_ef840284\"",
+          "i",
+          "I",
+          "\"visitors_db\".\"visitors\"",
+          "btree",
+          "[\"reviewed_by\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.blacklist.blacklist_company_id_fkey",
+    "label": "Add foreign key \"blacklist_company_id_fkey\" on \"blacklist\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "foreignKey",
+        "name": "blacklist_company_id_fkey",
+        "table": "blacklist"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"blacklist_company_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "blacklist_company_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"blacklist\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"blacklist_company_id_fkey\" on \"blacklist\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"blacklist_company_id_fkey\"",
+        "sql": "ALTER TABLE \"visitors_db\".\"blacklist\"\nADD CONSTRAINT \"blacklist_company_id_fkey\"\nFOREIGN KEY (\"company_id\")\nREFERENCES \"visitors_db\".\"companies\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"blacklist_company_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "blacklist_company_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"blacklist\"",
+          "f",
+          "[\"company_id\"]",
+          "\"visitors_db\".\"companies\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.blacklist.blacklist_created_by_fkey",
+    "label": "Add foreign key \"blacklist_created_by_fkey\" on \"blacklist\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "foreignKey",
+        "name": "blacklist_created_by_fkey",
+        "table": "blacklist"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"blacklist_created_by_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "blacklist_created_by_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"blacklist\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"blacklist_created_by_fkey\" on \"blacklist\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"blacklist_created_by_fkey\"",
+        "sql": "ALTER TABLE \"visitors_db\".\"blacklist\"\nADD CONSTRAINT \"blacklist_created_by_fkey\"\nFOREIGN KEY (\"created_by\")\nREFERENCES \"visitors_db\".\"users\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"blacklist_created_by_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "blacklist_created_by_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"blacklist\"",
+          "f",
+          "[\"created_by\"]",
+          "\"visitors_db\".\"users\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.booklog.booklog_created_by_fkey",
+    "label": "Add foreign key \"booklog_created_by_fkey\" on \"booklog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "foreignKey",
+        "name": "booklog_created_by_fkey",
+        "table": "booklog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"booklog_created_by_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "booklog_created_by_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"booklog\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"booklog_created_by_fkey\" on \"booklog\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"booklog_created_by_fkey\"",
+        "sql": "ALTER TABLE \"visitors_db\".\"booklog\"\nADD CONSTRAINT \"booklog_created_by_fkey\"\nFOREIGN KEY (\"created_by\")\nREFERENCES \"visitors_db\".\"users\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"booklog_created_by_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "booklog_created_by_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"booklog\"",
+          "f",
+          "[\"created_by\"]",
+          "\"visitors_db\".\"users\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.booklog.booklog_visitor_id_fkey",
+    "label": "Add foreign key \"booklog_visitor_id_fkey\" on \"booklog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "foreignKey",
+        "name": "booklog_visitor_id_fkey",
+        "table": "booklog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"booklog_visitor_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "booklog_visitor_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"booklog\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"booklog_visitor_id_fkey\" on \"booklog\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"booklog_visitor_id_fkey\"",
+        "sql": "ALTER TABLE \"visitors_db\".\"booklog\"\nADD CONSTRAINT \"booklog_visitor_id_fkey\"\nFOREIGN KEY (\"visitor_id\")\nREFERENCES \"visitors_db\".\"visitors\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"booklog_visitor_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "booklog_visitor_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"booklog\"",
+          "f",
+          "[\"visitor_id\"]",
+          "\"visitors_db\".\"visitors\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.booklog.booklog_company_id_fkey",
+    "label": "Add foreign key \"booklog_company_id_fkey\" on \"booklog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "foreignKey",
+        "name": "booklog_company_id_fkey",
+        "table": "booklog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"booklog_company_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "booklog_company_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"booklog\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"booklog_company_id_fkey\" on \"booklog\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"booklog_company_id_fkey\"",
+        "sql": "ALTER TABLE \"visitors_db\".\"booklog\"\nADD CONSTRAINT \"booklog_company_id_fkey\"\nFOREIGN KEY (\"company_id\")\nREFERENCES \"visitors_db\".\"companies\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"booklog_company_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "booklog_company_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"booklog\"",
+          "f",
+          "[\"company_id\"]",
+          "\"visitors_db\".\"companies\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.departments.departments_company_id_fkey",
+    "label": "Add foreign key \"departments_company_id_fkey\" on \"departments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "foreignKey",
+        "name": "departments_company_id_fkey",
+        "table": "departments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"departments_company_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "departments_company_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"departments\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"departments_company_id_fkey\" on \"departments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"departments_company_id_fkey\"",
+        "sql": "ALTER TABLE \"visitors_db\".\"departments\"\nADD CONSTRAINT \"departments_company_id_fkey\"\nFOREIGN KEY (\"company_id\")\nREFERENCES \"visitors_db\".\"companies\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"departments_company_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "departments_company_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"departments\"",
+          "f",
+          "[\"company_id\"]",
+          "\"visitors_db\".\"companies\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.user_departments.user_departments_user_id_fkey",
+    "label": "Add foreign key \"user_departments_user_id_fkey\" on \"user_departments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "foreignKey",
+        "name": "user_departments_user_id_fkey",
+        "table": "user_departments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"user_departments_user_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "user_departments_user_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"user_departments\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"user_departments_user_id_fkey\" on \"user_departments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"user_departments_user_id_fkey\"",
+        "sql": "ALTER TABLE \"visitors_db\".\"user_departments\"\nADD CONSTRAINT \"user_departments_user_id_fkey\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"visitors_db\".\"users\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"user_departments_user_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "user_departments_user_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"user_departments\"",
+          "f",
+          "[\"user_id\"]",
+          "\"visitors_db\".\"users\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.user_departments.user_departments_department_id_fkey",
+    "label": "Add foreign key \"user_departments_department_id_fkey\" on \"user_departments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "foreignKey",
+        "name": "user_departments_department_id_fkey",
+        "table": "user_departments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"user_departments_department_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "user_departments_department_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"user_departments\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"user_departments_department_id_fkey\" on \"user_departments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"user_departments_department_id_fkey\"",
+        "sql": "ALTER TABLE \"visitors_db\".\"user_departments\"\nADD CONSTRAINT \"user_departments_department_id_fkey\"\nFOREIGN KEY (\"department_id\")\nREFERENCES \"visitors_db\".\"departments\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"user_departments_department_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "user_departments_department_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"user_departments\"",
+          "f",
+          "[\"department_id\"]",
+          "\"visitors_db\".\"departments\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.users.users_profile_id_fkey",
+    "label": "Add foreign key \"users_profile_id_fkey\" on \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "foreignKey",
+        "name": "users_profile_id_fkey",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"users_profile_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "users_profile_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"users\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"users_profile_id_fkey\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"users_profile_id_fkey\"",
+        "sql": "ALTER TABLE \"visitors_db\".\"users\"\nADD CONSTRAINT \"users_profile_id_fkey\"\nFOREIGN KEY (\"profile_id\")\nREFERENCES \"visitors_db\".\"profiles\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"users_profile_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "users_profile_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"users\"",
+          "f",
+          "[\"profile_id\"]",
+          "\"visitors_db\".\"profiles\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.users.users_company_id_fkey",
+    "label": "Add foreign key \"users_company_id_fkey\" on \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "foreignKey",
+        "name": "users_company_id_fkey",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"users_company_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "users_company_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"users\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"users_company_id_fkey\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"users_company_id_fkey\"",
+        "sql": "ALTER TABLE \"visitors_db\".\"users\"\nADD CONSTRAINT \"users_company_id_fkey\"\nFOREIGN KEY (\"company_id\")\nREFERENCES \"visitors_db\".\"companies\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"users_company_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "users_company_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"users\"",
+          "f",
+          "[\"company_id\"]",
+          "\"visitors_db\".\"companies\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.visitors.visitors_department_id_fkey",
+    "label": "Add foreign key \"visitors_department_id_fkey\" on \"visitors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "foreignKey",
+        "name": "visitors_department_id_fkey",
+        "table": "visitors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"visitors_department_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "visitors_department_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"visitors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"visitors_department_id_fkey\" on \"visitors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"visitors_department_id_fkey\"",
+        "sql": "ALTER TABLE \"visitors_db\".\"visitors\"\nADD CONSTRAINT \"visitors_department_id_fkey\"\nFOREIGN KEY (\"department_id\")\nREFERENCES \"visitors_db\".\"departments\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"visitors_department_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "visitors_department_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"visitors\"",
+          "f",
+          "[\"department_id\"]",
+          "\"visitors_db\".\"departments\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.visitors.visitors_company_id_fkey",
+    "label": "Add foreign key \"visitors_company_id_fkey\" on \"visitors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "foreignKey",
+        "name": "visitors_company_id_fkey",
+        "table": "visitors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"visitors_company_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "visitors_company_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"visitors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"visitors_company_id_fkey\" on \"visitors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"visitors_company_id_fkey\"",
+        "sql": "ALTER TABLE \"visitors_db\".\"visitors\"\nADD CONSTRAINT \"visitors_company_id_fkey\"\nFOREIGN KEY (\"company_id\")\nREFERENCES \"visitors_db\".\"companies\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"visitors_company_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "visitors_company_id_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"visitors\"",
+          "f",
+          "[\"company_id\"]",
+          "\"visitors_db\".\"companies\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.visitors.visitors_created_by_fkey",
+    "label": "Add foreign key \"visitors_created_by_fkey\" on \"visitors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "foreignKey",
+        "name": "visitors_created_by_fkey",
+        "table": "visitors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"visitors_created_by_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "visitors_created_by_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"visitors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"visitors_created_by_fkey\" on \"visitors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"visitors_created_by_fkey\"",
+        "sql": "ALTER TABLE \"visitors_db\".\"visitors\"\nADD CONSTRAINT \"visitors_created_by_fkey\"\nFOREIGN KEY (\"created_by\")\nREFERENCES \"visitors_db\".\"users\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"visitors_created_by_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "visitors_created_by_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"visitors\"",
+          "f",
+          "[\"created_by\"]",
+          "\"visitors_db\".\"users\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.visitors.visitors_reviewed_by_fkey",
+    "label": "Add foreign key \"visitors_reviewed_by_fkey\" on \"visitors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "visitors_db",
+        "objectType": "foreignKey",
+        "name": "visitors_reviewed_by_fkey",
+        "table": "visitors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"visitors_reviewed_by_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "visitors_reviewed_by_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"visitors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"visitors_reviewed_by_fkey\" on \"visitors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"visitors_reviewed_by_fkey\"",
+        "sql": "ALTER TABLE \"visitors_db\".\"visitors\"\nADD CONSTRAINT \"visitors_reviewed_by_fkey\"\nFOREIGN KEY (\"reviewed_by\")\nREFERENCES \"visitors_db\".\"users\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"visitors_reviewed_by_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "visitors_reviewed_by_fkey",
+          "visitors_db",
+          "\"visitors_db\".\"visitors\"",
+          "f",
+          "[\"reviewed_by\"]",
+          "\"visitors_db\".\"users\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

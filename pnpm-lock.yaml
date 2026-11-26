@@ -26,9 +26,6 @@ importers:
       '@nestjs/platform-express':
         specifier: ^11.0.1
         version: 11.2.8(@nestjs/common@11.2.8(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.2.8)
-      '@prisma/client':
-        specifier: ^7.10.1
-        version: 7.10.1(prisma@8.0.0-rc.33(arktype@2.2.9)(bare-buffer@3.7.1)(magicast@0.5.5)(typanion@3.14.0)(typescript@5.9.3)(ws@8.22.2))(typescript@5.9.3)
       bcryptjs:
         specifier: ^3.0.3
         version: 3.0.3
@@ -1067,21 +1064,6 @@ packages:
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@prisma/management-api-sdk': ^1.55.0
-
-  '@prisma/client-runtime-utils@7.10.1':
-    resolution: {integrity: sha512-AzoATVIgmO3lcZfM443+9SI7+cyLMW2+Psw4op8WQHpHvHCX//CKxv8fwhiL0yGWF8DjdQrFewxrZo5McBdB8g==}
-
-  '@prisma/client@7.10.1':
-    resolution: {integrity: sha512-5tgAbFGh//zVOC6WPNVgziOErJHYkUE+wmqCwbIyq6IrTXUYtv9y2iBFGh/Owo99Mx0+cr0j1FOrxkYBMuyhaQ==}
-    engines: {node: ^20.19 || ^22.12 || >=24.0}
-    peerDependencies:
-      prisma: '*'
-      typescript: '>=5.4.0'
-    peerDependenciesMeta:
-      prisma:
-        optional: true
-      typescript:
-        optional: true
 
   '@prisma/composer-cli@0.38.0':
     resolution: {integrity: sha512-9nS73iufYvrcv7hd4YTO9mIOH6mGKptQIwACZiff1I/b2mtXwNVxxgSlnlje80H/48BSbrBlocnwFP5TESN5Qw==}
@@ -5163,15 +5145,6 @@ snapshots:
       string-width: 8.3.0
     transitivePeerDependencies:
       - magicast
-
-  '@prisma/client-runtime-utils@7.10.1': {}
-
-  '@prisma/client@7.10.1(prisma@8.0.0-rc.33(arktype@2.2.9)(bare-buffer@3.7.1)(magicast@0.5.5)(typanion@3.14.0)(typescript@5.9.3)(ws@8.22.2))(typescript@5.9.3)':
-    dependencies:
-      '@prisma/client-runtime-utils': 7.10.1
-    optionalDependencies:
-      prisma: 8.0.0-rc.33(arktype@2.2.9)(bare-buffer@3.7.1)(magicast@0.5.5)(typanion@3.14.0)(typescript@5.9.3)(ws@8.22.2)
-      typescript: 5.9.3
 
   '@prisma/composer-cli@0.38.0(@prisma/cli-engine@0.9.0(@prisma/management-api-sdk@1.80.0)(magicast@0.5.5))(arktype@2.2.9)(ws@8.22.2)':
     dependencies:
