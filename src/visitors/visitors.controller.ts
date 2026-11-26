@@ -16,7 +16,7 @@ import { OWNER_ROLE } from 'src/common/profile-rules';
 export class VisitorsController {
   constructor(private readonly visitorsService: VisitorsService) { }
 
-  // Crear accesos: ADMIN y DUEÑO (el DUEÑO solo en sus departamentos). Editar y eliminar: solo ADMIN.
+  // Crear accesos: ADMIN y PROPIETARIO (el PROPIETARIO solo en sus departamentos). Editar y eliminar: solo ADMIN.
   // CONSERJE solo consulta y valida.
   @Post()
   @Roles('ADMIN', OWNER_ROLE)
@@ -34,7 +34,7 @@ export class VisitorsController {
     return this.visitorsService.getTotalQuantity(companyId);
   }
 
-  // El DUEÑO también ve el listado, pero solo los accesos de sus departamentos
+  // El PROPIETARIO también ve el listado, pero solo los accesos de sus departamentos
   @Get('/findAllByDate')
   @Roles('ADMIN', 'CONSERJE', OWNER_ROLE)
   getAll(

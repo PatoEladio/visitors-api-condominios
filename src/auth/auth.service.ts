@@ -30,13 +30,13 @@ export class AuthService {
     if (!profile) {
       throw new HttpException('El perfil seleccionado no existe', 400);
     }
-    // ADMIN puede crear ADMIN, DUEÑO y CONSERJE
+    // ADMIN puede crear ADMIN, PROPIETARIO y CONSERJE
     assertCanManageProfile(creatorRole, profile.name);
 
-    // Departamentos del usuario (uno o más). El DUEÑO necesita al menos uno para poder crear accesos.
+    // Departamentos del usuario (uno o más). El PROPIETARIO necesita al menos uno para poder crear accesos.
     const departmentIds = await normalizeDepartmentIds(this.prisma, companyId, dto.departmentIds ?? []);
     if (isOwner(profile.name) && departmentIds.length === 0) {
-      throw new HttpException('Un usuario DUEÑO debe tener al menos un departamento asignado', 400);
+      throw new HttpException('Un usuario PROPIETARIO debe tener al menos un departamento asignado', 400);
     }
 
     // Verificar si el username ya existe

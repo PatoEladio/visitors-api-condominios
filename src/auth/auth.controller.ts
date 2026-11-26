@@ -11,7 +11,7 @@ import { CurrentUser } from './decorators/current-user.decorator';
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  // Solo el ADMIN registra usuarios (DUEÑO y CONSERJE no pueden). Requiere autenticación con JWT.
+  // Solo el ADMIN registra usuarios (PROPIETARIO y CONSERJE no pueden). Requiere autenticación con JWT.
   @Post('register')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')

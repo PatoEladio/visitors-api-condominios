@@ -5,7 +5,7 @@ import { EditVisitorDto } from './dto/edit-visitor.dto';
 import { or } from '@prisma/orm-postgres/orm-client';
 import { isOwner } from 'src/common/profile-rules';
 
-// Usuario que consulta: el DUEÑO solo trabaja con los accesos de sus departamentos
+// Usuario que consulta: el PROPIETARIO solo trabaja con los accesos de sus departamentos
 export interface VisitorActor {
   userId: string;
   role: string;
@@ -85,7 +85,7 @@ export class VisitorsService {
   }
 
   // El departamento debe existir, estar activo y ser de la misma empresa.
-  // Si quien actúa es un DUEÑO, además debe ser uno de sus departamentos.
+  // Si quien actúa es un PROPIETARIO, además debe ser uno de sus departamentos.
   private async assertDepartment(companyId: string, departmentId: string, actor?: VisitorActor) {
     const department = await this.prisma.db.orm.visitors_db.Department
       .where({ id: departmentId, companyId, isActive: true })
@@ -207,7 +207,7 @@ export class VisitorsService {
   ) {
     const offset = (page - 1) * limit;
     let filtered = this.visitors(companyId);
-    // El DUEÑO solo ve los accesos de sus departamentos
+    // El PROPIETARIO solo ve los accesos de sus departamentos
     if (actor && isOwner(actor.role)) {
       const ids = await this.ownerDepartmentIds(actor.userId);
       if (ids.length === 0) {
@@ -389,7 +389,7 @@ export class VisitorsService {
     if (!visitor) {
       throw new NotFoundException('Visita no encontrada');
     }
-    // El DUEÑO solo puede ver los accesos de sus departamentos
+    // El PROPIETARIO solo puede ver los accesos de sus departamentos
     if (actor && isOwner(actor.role) && !(await this.ownerDepartmentIds(actor.userId)).includes(visitor.departmentId)) {
       throw new NotFoundException('Visita no encontrada');
     }

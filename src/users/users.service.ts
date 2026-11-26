@@ -51,7 +51,7 @@ export class UsersService {
     return { ...user, departments };
   }
 
-  // Nombre del perfil (ADMIN, DUEÑO, CONSERJE...) o null si no existe / no tiene
+  // Nombre del perfil (ADMIN, PROPIETARIO, CONSERJE...) o null si no existe / no tiene
   private async getProfileName(profileId: string | null | undefined): Promise<string | null> {
     if (!profileId) return null;
     const profile = await this.prisma.db.orm.visitors_db.Profile
@@ -86,14 +86,14 @@ export class UsersService {
       effectiveProfile = newProfileName;
     }
 
-    // Departamentos: si no se envían se conservan los actuales. Un DUEÑO necesita al menos uno.
+    // Departamentos: si no se envían se conservan los actuales. Un PROPIETARIO necesita al menos uno.
     const newDepartmentIds =
       departmentIds !== undefined ? await normalizeDepartmentIds(this.prisma, companyId, departmentIds) : undefined;
     const finalDepartmentIds =
       newDepartmentIds ??
       (await this.prisma.db.orm.visitors_db.UserDepartment.where({ userId: id }).all()).map((r) => r.departmentId);
     if (isOwner(effectiveProfile) && finalDepartmentIds.length === 0) {
-      throw new HttpException('Un usuario DUEÑO debe tener al menos un departamento asignado', 400);
+      throw new HttpException('Un usuario PROPIETARIO debe tener al menos un departamento asignado', 400);
     }
 
     if (username !== undefined) {

@@ -20,7 +20,7 @@ export class DepartmentsController {
     return this.departmentsService.create(companyId, dto);
   }
 
-  // CONSERJE y DUEÑO también pueden listar (solo lectura). El DUEÑO ve únicamente sus departamentos.
+  // CONSERJE y PROPIETARIO también pueden listar (solo lectura). El PROPIETARIO ve únicamente sus departamentos.
   @Get()
   @Roles('ADMIN', 'CONSERJE', OWNER_ROLE)
   findAll(

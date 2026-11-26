@@ -3,12 +3,12 @@ import { ForbiddenException } from '@nestjs/common';
 // Perfiles del condominio:
 //   SUPERADMIN
 //   ADMIN   administra el condominio: departamentos, usuarios, accesos y reportes
-//   DUEÑO   dueño de uno o más departamentos: crea los accesos (visitas) de sus departamentos
+//   PROPIETARIO   propietario de uno o más departamentos: crea los accesos (visitas) de sus departamentos
 //   CONSERJE valida los ingresos y salidas en portería
-export const OWNER_ROLE = 'DUEÑO';
+export const OWNER_ROLE = 'PROPIETARIO';
 
 // Perfiles que cada rol puede asignar / administrar:
-// SUPERADMIN: todos. ADMIN: todos menos SUPERADMIN. DUEÑO y CONSERJE: ninguno.
+// SUPERADMIN: todos. ADMIN: todos menos SUPERADMIN. PROPIETARIO y CONSERJE: ninguno.
 const MANAGEABLE_PROFILES: Record<string, string[] | 'ALL'> = {
   SUPERADMIN: 'ALL',
   ADMIN: ['ADMIN', OWNER_ROLE, 'CONSERJE'],

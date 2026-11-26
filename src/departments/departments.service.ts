@@ -34,7 +34,7 @@ export class DepartmentsService {
     });
   }
 
-  // El DUEÑO solo ve los departamentos que tiene asignados; los demás perfiles ven todos
+  // El PROPIETARIO solo ve los departamentos que tiene asignados; los demás perfiles ven todos
   async findAll(companyId: string, userId: string, role: string) {
     if (isOwner(role)) {
       const ids = await this.userDepartmentIds(userId);

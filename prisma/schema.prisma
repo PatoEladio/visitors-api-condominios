@@ -50,7 +50,7 @@ namespace visitors_db {
     @@map("users")
   }
 
-  // Departamento del condominio. El ADMIN los crea y se los asigna a los usuarios (DUEÑO).
+  // Departamento del condominio. El ADMIN los crea y se los asigna a los usuarios (PROPIETARIO).
   model Department {
     id        Uuid @id @default(sql`gen_random_uuid()`)
     name      String
