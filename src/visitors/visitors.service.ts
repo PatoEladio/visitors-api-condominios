@@ -53,6 +53,24 @@ const ALL_CARDS = Array.from({ length: 10 }, (_, i) => i + 1);
 export const normalizeRun = (run?: string | null) =>
   String(run ?? '').replace(/[.\s]/g, '').toUpperCase();
 
+// Valida un RUN chileno con módulo 11 ("12345678-5", con o sin puntos)
+export const isValidRun = (run?: string | null): boolean => {
+  const clean = normalizeRun(run).replace('-', '');
+  if (!/^\d{7,8}[\dK]$/.test(clean)) return false;
+  const body = clean.slice(0, -1);
+  let sum = 0;
+  let factor = 2;
+  for (let i = body.length - 1; i >= 0; i--) {
+    sum += Number(body[i]) * factor;
+    factor = factor === 7 ? 2 : factor + 1;
+  }
+  const rest = 11 - (sum % 11);
+  const dv = rest === 11 ? '0' : rest === 10 ? 'K' : String(rest);
+  return dv === clean.slice(-1);
+};
+
+const INVALID_RUN_MESSAGE = 'El RUT ingresado no es válido';
+
 // Todos los métodos reciben la empresa del usuario autenticado (request.user.companyId)
 // y solo leen / escriben visitas de esa empresa.
 @Injectable()
@@ -121,6 +139,7 @@ export class VisitorsService {
       uses_card,
     } = dto;
 
+    if (!isValidRun(run)) throw new HttpException(INVALID_RUN_MESSAGE, 400);
     await this.assertDepartment(companyId, departmentId, { userId, role });
     const settings = await this.companySettings(companyId);
 
@@ -495,6 +514,7 @@ export class VisitorsService {
     if ((paternal_lastname === undefined) !== (maternal_lastname === undefined)) {
       throw new HttpException('Debes enviar ambos apellidos (paterno y materno) para editarlos', 400);
     }
+    if (run !== undefined && !isValidRun(run)) throw new HttpException(INVALID_RUN_MESSAGE, 400);
     if (departmentId !== undefined) await this.assertDepartment(companyId, departmentId);
     const settings = await this.companySettings(companyId);
     const cardsOn = uses_card === undefined ? true : settings.cardsEnabled;
