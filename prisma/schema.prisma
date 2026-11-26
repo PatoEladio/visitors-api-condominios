@@ -1,0 +1,139 @@
+// use prisma-8
+namespace visitors_db {
+  model Company {
+    id        Uuid        @id @default(sql`gen_random_uuid()`)
+    name      String
+    location  String
+    pageUrl   String      @map("page_url")
+    photoUrl  String      @map("photo_url")
+    createdAt DateTime    @default(now()) @map("created_at")
+    isActive  Boolean     @default(true) @map("is_active") // desactivar = todos sus usuarios pierden el acceso
+    // ¿La empresa entrega tarjetas de acceso en portería? Empresas: sí. Condominios: no.
+    cardsEnabled Boolean  @default(true) @map("cards_enabled")
+    // ¿Las visitas requieren aprobación del perfil SEGURIDAD? Empresas: sí. Condominios: no (quedan aprobadas al crearlas).
+    requiresApproval Boolean @default(true) @map("requires_approval")
+    // ¿Las visitas pueden valer por un período (fecha de inicio y de término, ej. arriendos)? Condominios: sí.
+    allowsDateRange Boolean @default(false) @map("allows_date_range")
+    users     User[]
+    visitors  Visitor[]
+    departments Department[]
+    blacklist Blacklist[]
+    booklogs  Booklog[]
+    @@map("companies")
+  }
+
+  model Profile {
+    id        Uuid @id @default(sql`gen_random_uuid()`)
+    name      String
+    createdAt DateTime @default(now()) @map("created_at")
+    users     User[]
+    isActive  Boolean @default(true) @map("is_active")
+    @@map("profiles")
+  }
+
+  model User {
+    id        Uuid @id @default(sql`gen_random_uuid()`)
+    username  String
+    password  String
+    createdAt DateTime @default(now()) @map("created_at")
+    profileId Uuid? @map("profile_id")
+    companyId Uuid? @map("company_id")
+    profile   Profile? @relation(fields: [profileId], references: [id])
+    company   Company? @relation(fields: [companyId], references: [id])
+    departments UserDepartment[]
+    createdVisitors   Visitor[] @relation("VisitorCreatedBy")
+    reviewedVisitors  Visitor[] @relation("VisitorReviewedBy")
+    createdBlacklist  Blacklist[] @relation("BlacklistCreatedBy")
+    createdBooklogs   Booklog[] @relation("BooklogCreatedBy")
+    isActive  Boolean @default(true) @map("is_active")
+    @@index([profileId])
+    @@map("users")
+  }
+
+  // Departamento del condominio. El ADMIN los crea y se los asigna a los usuarios (DUEÑO).
+  model Department {
+    id        Uuid @id @default(sql`gen_random_uuid()`)
+    name      String
+    location  String
+    companyId Uuid @map("company_id")
+    company   Company @relation(fields: [companyId], references: [id])
+    visitors  Visitor[]
+    users     UserDepartment[]
+    isActive  Boolean @default(true) @map("is_active")
+    @@map("departments")
+  }
+
+  // Un usuario puede tener uno o más departamentos (y un departamento, varios usuarios)
+  model UserDepartment {
+    userId       Uuid @map("user_id")
+    departmentId Uuid @map("department_id")
+    user         User @relation(fields: [userId], references: [id])
+    department   Department @relation(fields: [departmentId], references: [id])
+    @@id([userId, departmentId])
+    @@index([departmentId])
+    @@map("user_departments")
+  }
+
+  model Visitor {
+    id        Uuid @id @default(sql`gen_random_uuid()`)
+    name      String
+    run       String
+    lastnames String
+    createdAt DateTime @default(now()) @map("created_at")
+    date      Date
+    // Último día de validez de la visita. Igual a `date` en visitas de un solo día; mayor en períodos (arriendos).
+    endDate   Date? @map("end_date")
+    startHour Time @map("start_hour") // hora de llegada del acceso
+    arrivalHour Time? @map("arrival_hour")
+    exitHour  Time? @map("exit_hour")
+    cardNumber Int? @map("card_number") // tarjeta entregada al ingresar (1..10)
+    usesCard   Boolean @default(true) @map("uses_card") // false: la visita ingresa sin tarjeta (no se entrega ninguna)
+    isInside  Boolean @default(false)
+    isArrivalValidated Boolean @default(false)
+    isExitValidated Boolean @default(false)
+    departmentId Uuid @map("department_id")
+    companyId Uuid @map("company_id")
+    createdBy Uuid @map("created_by")
+    // Solicitud de visita: PENDIENTE → APROBADA | RECHAZADA (la revisa el perfil SEGURIDAD)
+    // y CERRADA si a las 00:00 la persona no llegó
+    status          String    @default("PENDIENTE")
+    reviewedBy      Uuid?     @map("reviewed_by")
+    reviewedAt      DateTime? @map("reviewed_at")
+    rejectionReason String?   @map("rejection_reason")
+    closedAt        DateTime? @map("closed_at") // cuándo la cerró el proceso de las 00:00
+    department Department @relation(fields: [departmentId], references: [id])
+    company   Company @relation(fields: [companyId], references: [id])
+    creator   User @relation("VisitorCreatedBy", fields: [createdBy], references: [id])
+    reviewer  User? @relation("VisitorReviewedBy", fields: [reviewedBy], references: [id])
+    isActive  Boolean @default(true) @map("is_active")
+    @@map("visitors")
+  }
+
+  model Blacklist {
+    id        Uuid @id @default(sql`gen_random_uuid()`)
+    name      String
+    run       String
+    reason    String
+    createdAt DateTime @default(now()) @map("created_at")
+    companyId Uuid @map("company_id")
+    createdBy Uuid @map("created_by")
+    company   Company @relation(fields: [companyId], references: [id])
+    creator   User @relation("BlacklistCreatedBy", fields: [createdBy], references: [id])
+    isActive  Boolean @default(true) @map("is_active")
+    @@map("blacklist")
+  }
+
+  model Booklog {
+    id        Uuid @id @default(sql`gen_random_uuid()`)
+    visitorId Uuid? @map("visitor_id") // opcional: una novedad puede no estar ligada a un visitante
+    action    String                   // texto de la novedad, ej. "Pasa policía preguntando por..."
+    createdAt DateTime @default(now()) @map("created_at")
+    companyId Uuid @map("company_id")
+    creator   User @relation("BooklogCreatedBy", fields: [createdBy], references: [id])
+    createdBy Uuid @map("created_by")
+    visitor   Visitor? @relation(fields: [visitorId], references: [id])
+    company   Company @relation(fields: [companyId], references: [id])
+    isActive  Boolean @default(true) @map("is_active")
+    @@map("booklog")
+  }
+}

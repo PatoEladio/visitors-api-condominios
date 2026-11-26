@@ -1,0 +1,9 @@
+{
+  "editor.acceptSuggestionOnCommitCharacter": true,
+  "editor.acceptSuggestionOnEnter": "on",
+  "editor.inlineSuggest.edits.allowCodeShifting": "never",
+  "editor.inlineSuggest.edits.renderSideBySide": "never",
+  "editor.inlineSuggest.edits.showLongDistanceHint": true,
+  "editor.inlineSuggest.enabled": true,
+  "editor.inlineSuggest.experimental.emptyResponseInformation": false
+}
